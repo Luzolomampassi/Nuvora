@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Nuvora — painel meteorológico.">
+  <title>Nuvora — Meteorologia</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <h1>Nuvora</h1>
+      </div>
+      <div class="theme-control">
+        <label for="tema">Tema</label>
+        <select id="tema">
+          <option>Automático</option>
+          <option>Claro</option>
+          <option>Escuro</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="page">
+    <section class="location-section" aria-labelledby="pesquisa-titulo">
+      <div class="section-heading">
+        <h2 id="pesquisa-titulo">Pesquisar localidade</h2>
+        <span class="preview-label">Pré-visualização</span>
+      </div>
+      <div class="search-row">
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true"></span>
+          <label class="sr-only" for="cidade">Cidade ou localidade</label>
+          <input id="cidade" type="search" placeholder="Pesquisar cidade ou localidade">
+        </div>
+        <button class="location-button" type="button">
+          <span class="location-icon" aria-hidden="true"></span>
+          <span>Localização atual</span>
+        </button>
+      </div>
+      <div class="location-preferences">
+        <div><span class="preference-label">Favoritas</span><span class="preference-empty">Sem cidades guardadas</span></div>
+        <div><span class="preference-label">Recentes</span><span class="preference-empty">Sem pesquisas recentes</span></div>
+      </div>
+      <!-- Área reservada para sugestões de cidade e país após integração. -->
+      <ul id="sugestoes" class="suggestions" aria-label="Sugestões de localidades" hidden></ul>
+    </section>
+
+    <p class="sample-note">Os valores seguintes são exemplos visuais.</p>
+    <div class="current-grid">
+      <section class="weather-card" aria-labelledby="cidade-atual">
+        <div class="weather-top">
+          <div>
+            <p class="eyebrow">Condições atuais</p>
+            <h2 id="cidade-atual">Cidade</h2>
+            <p class="weather-meta"><span id="pais-atual">Páis</span> · Hora local <span id="hora-local">00:00</span></p>
+          </div>
+          <button class="unit-control" type="button" aria-label="Unidade de temperatura: Celsius ou Fahrenheit">°C <span aria-hidden="true">/</span> °F</button>
+        </div>
+        <div class="weather-body">
+          <div class="weather-reading">
+            <p class="temperature" data-unit="c">0<span>°C</span></p>
+            <p class="condition">Parcialmente nublado</p>
+            <p class="weather-meta">Sensação térmica 30 °C</p>
+          </div>
+          <div class="weather-art" aria-hidden="true">
+            <span class="art-orbit"></span>
+            <span class="scene scene-partly"><span class="scene-sun"></span><span class="scene-cloud"></span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="indicators" aria-labelledby="indicadores-titulo">
+        <h2 id="indicadores-titulo">Indicadores</h2>
+        <div class="indicator-grid">
+          <article class="card indicator">
+            <span class="metric-icon icon-drop" aria-hidden="true"></span>
+            <h3>Humidade</h3><p class="metric-value">72 <span>%</span></p>
+          </article>
+          <article class="card indicator">
+            <span class="metric-icon icon-pressure" aria-hidden="true">◴</span>
+            <h3>Pressão</h3><p class="metric-value">1012 <span>hPa</span></p>
+          </article>
+          <article class="card indicator">
+            <span class="metric-icon icon-wind" aria-hidden="true"><i></i></span>
+            <h3>Vento</h3><p class="metric-value">14 <span>km/h</span></p>
+            <p class="metric-detail">SO · Rajadas 22 km/h</p>
+          </article>
+          <article class="card indicator">
+            <span class="metric-icon icon-rain" aria-hidden="true">☂</span>
+            <h3>Precipitação</h3><p class="metric-value">20 <span>%</span></p>
+          </article>
+          <article class="card indicator">
+            <span class="metric-icon icon-uv" aria-hidden="true">☼</span>
+            <h3>Índice UV</h3><p class="metric-value">6</p>
+            <p class="metric-detail">Moderado</p>
+          </article>
+          <article class="card indicator">
+            <span class="metric-icon icon-eye" aria-hidden="true"></span>
+            <h3>Visibilidade</h3><p class="metric-value">10 <span>km</span></p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section class="forecast-section" aria-labelledby="horaria-titulo">
+      <div class="section-heading"><h2 id="horaria-titulo">Previsão horária</h2><span class="section-meta">Próximas horas</span></div>
+      <div class="forecast-scroll" tabindex="0" role="region" aria-label="Previsão horária, deslocação horizontal">
+        <ul class="forecast-list hourly-list">
+          <li class="card forecast-card"><span class="forecast-time">Agora</span><span class="scene scene-partly" aria-hidden="true"><span class="scene-sun"></span><span class="scene-cloud"></span></span><span class="sr-only">Parcialmente nublado</span><strong>28°</strong></li>
+          <li class="card forecast-card"><span class="forecast-time">15:00</span><span class="scene scene-sun-only" aria-hidden="true"><span class="scene-sun"></span></span><span class="sr-only">Céu limpo</span><strong>29°</strong></li>
+          <li class="card forecast-card"><span class="forecast-time">16:00</span><span class="scene scene-partly" aria-hidden="true"><span class="scene-sun"></span><span class="scene-cloud"></span></span><span class="sr-only">Parcialmente nublado</span><strong>28°</strong></li>
+          <li class="card forecast-card"><span class="forecast-time">17:00</span><span class="scene scene-cloudy" aria-hidden="true"><span class="scene-cloud"></span></span><span class="sr-only">Nublado</span><strong>27°</strong></li>
+          <li class="card forecast-card"><span class="forecast-time">18:00</span><span class="scene scene-cloudy" aria-hidden="true"><span class="scene-cloud"></span></span><span class="sr-only">Nublado</span><strong>26°</strong></li>
+          <li class="card forecast-card"><span class="forecast-time">19:00</span><span class="scene scene-rainy" aria-hidden="true"><span class="scene-cloud"></span></span><span class="sr-only">Chuva</span><strong>25°</strong></li>
+          <li class="card forecast-card"><span class="forecast-time">20:00</span><span class="scene scene-cloudy" aria-hidden="true"><span class="scene-cloud"></span></span><span class="sr-only">Nublado</span><strong>24°</strong></li>
+          <li class="card forecast-card"><span class="forecast-time">21:00</span><span class="scene scene-cloudy" aria-hidden="true"><span class="scene-cloud"></span></span><span class="sr-only">Nublado</span><strong>24°</strong></li>
+        </ul>
+      </div>
+      <details class="chart-panel">
+        <summary>Gráfico de temperatura</summary>
+        <p class="muted">O gráfico será apresentado após a integração. Os valores horários estão disponíveis nos cartões acima.</p>
+      </details>
+    </section>
+
+    <section class="forecast-section" aria-labelledby="semanal-titulo">
+      <div class="section-heading"><h2 id="semanal-titulo">Previsão semanal</h2><span class="section-meta">7 dias</span></div>
+      <div class="forecast-scroll" tabindex="0" role="region" aria-label="Previsão semanal, deslocação horizontal">
+        <ul class="forecast-list daily-list">
+          <li class="card forecast-card"><span class="forecast-time">Hoje</span><span class="scene scene-partly" aria-hidden="true"><span class="scene-sun"></span><span class="scene-cloud"></span></span><span class="sr-only">Parcialmente nublado</span><span class="range"><strong>29°</strong> <span>18°</span></span><span class="sr-only">Máxima e mínima</span></li>
+          <li class="card forecast-card"><span class="forecast-time">Terça</span><span class="scene scene-sun-only" aria-hidden="true"><span class="scene-sun"></span></span><span class="sr-only">Céu limpo</span><span class="range"><strong>30°</strong> <span>19°</span></span><span class="sr-only">Máxima e mínima</span></li>
+          <li class="card forecast-card"><span class="forecast-time">Quarta</span><span class="scene scene-partly" aria-hidden="true"><span class="scene-sun"></span><span class="scene-cloud"></span></span><span class="sr-only">Parcialmente nublado</span><span class="range"><strong>29°</strong> <span>19°</span></span><span class="sr-only">Máxima e mínima</span></li>
+          <li class="card forecast-card"><span class="forecast-time">Quinta</span><span class="scene scene-rainy" aria-hidden="true"><span class="scene-cloud"></span></span><span class="sr-only">Chuva</span><span class="range"><strong>27°</strong> <span>18°</span></span><span class="sr-only">Máxima e mínima</span></li>
+          <li class="card forecast-card"><span class="forecast-time">Sexta</span><span class="scene scene-cloudy" aria-hidden="true"><span class="scene-cloud"></span></span><span class="sr-only">Nublado</span><span class="range"><strong>28°</strong> <span>18°</span></span><span class="sr-only">Máxima e mínima</span></li>
+          <li class="card forecast-card"><span class="forecast-time">Sábado</span><span class="scene scene-partly" aria-hidden="true"><span class="scene-sun"></span><span class="scene-cloud"></span></span><span class="sr-only">Parcialmente nublado</span><span class="range"><strong>29°</strong> <span>19°</span></span><span class="sr-only">Máxima e mínima</span></li>
+          <li class="card forecast-card"><span class="forecast-time">Domingo</span><span class="scene scene-sun-only" aria-hidden="true"><span class="scene-sun"></span></span><span class="sr-only">Céu limpo</span><span class="range"><strong>30°</strong> <span>19°</span></span><span class="sr-only">Máxima e mínima</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="air-section" aria-labelledby="ar-titulo">
+      <div class="section-heading"><h2 id="ar-titulo">Qualidade do ar</h2><span class="section-meta">Índice de qualidade</span></div>
+      <div class="card air-card">
+        <div class="air-reading">
+          <p class="eyebrow">AQI dos EUA</p>
+          <p class="air-value">32</p>
+          <p class="air-classification">Boa</p>
+        </div>
+        <div class="air-details">
+          <div class="air-scale" aria-hidden="true"><span></span></div>
+          <p class="scale-caption">Escala US AQI · 0–500</p>
+          <dl class="pollutants">
+            <div><dt>PM2,5</dt><dd>8 µg/m³</dd></div>
+            <div><dt>PM10</dt><dd>14 µg/m³</dd></div>
+            <div><dt>NO₂</dt><dd>12 µg/m³</dd></div>
+            <div><dt>O₃</dt><dd>42 µg/m³</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modelos visuais inativos. A integração futura poderá escolher o estado por componente. -->
+    <template id="carregamento-condicoes">
+      <div class="weather-card skeleton-weather" role="status" aria-busy="true">
+        <div class="weather-top" aria-hidden="true">
+          <div>
+            <span class="skeleton skeleton-label"></span>
+            <span class="skeleton skeleton-city"></span>
+            <span class="skeleton skeleton-line"></span>
+          </div>
+        </div>
+        <div class="weather-body" aria-hidden="true">
+          <div class="weather-reading">
+            <span class="skeleton skeleton-temperature"></span>
+            <span class="skeleton skeleton-title"></span>
+            <span class="skeleton skeleton-line"></span>
+          </div>
+          <div class="weather-art"><span class="skeleton skeleton-circle"></span></div>
+        </div>
+        <span class="sr-only">A carregar condições atuais</span>
+      </div>
+    </template>
+    <template id="carregamento-previsao">
+      <div class="card forecast-card" role="status" aria-busy="true">
+        <span class="skeleton skeleton-time" aria-hidden="true"></span>
+        <span class="skeleton skeleton-icon" aria-hidden="true"></span>
+        <span class="skeleton skeleton-value" aria-hidden="true"></span>
+        <span class="sr-only">A carregar previsão</span>
+      </div>
+    </template>
+    <template id="estado-carregamento">
+      <div class="card state-card" role="status" aria-busy="true">
+        <span class="skeleton skeleton-title" aria-hidden="true"></span>
+        <span class="skeleton skeleton-line" aria-hidden="true"></span>
+        <span class="sr-only">A carregar dados meteorológicos</span>
+      </div>
+    </template>
+    <template id="estado-erro">
+      <div class="card state-card error-state"><strong>Não foi possível obter os dados.</strong><p>Os dados poderão estar disponíveis mais tarde.</p></div>
+    </template>
+    <template id="estado-indisponivel">
+      <div class="card state-card unavailable-state"><strong>Dados indisponíveis</strong><p>Esta informação não foi fornecida.</p></div>
+    </template>
+  </main>
+  <script src="js/pages.js"></script>
+</body>
+</html>
