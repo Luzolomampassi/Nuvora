@@ -5,12 +5,15 @@ const paisAtual = document.querySelector("#pais-atual")
 const horaLocal = document.querySelector("#hora-local")
 const temperaturaLocal = document.querySelector(".temperature")
 const unitControl = document.querySelector(".unit-control")
-const cartoesPrevisao = document.querySelectorAll(".forecast-card")
+const cartoesPrevisao = document.querySelectorAll(".hourly-list .forecast-card")
 const indicadores = document.querySelectorAll(".metric-value")
+let intervaloHoraLocal;
+let requisicaoRegiao = 0;
 
 
 lastSearch()
 unitControl.addEventListener("click", alternarUnidade)
+
 
 
 searchbar.addEventListener("keydown",(event) =>{
@@ -18,10 +21,12 @@ searchbar.addEventListener("keydown",(event) =>{
     const termo = searchbar.value.trim()
    
     if(termo === "")return;
+    const requisicaoAtual = ++requisicaoRegiao;
 
     
     buscarLocalidades(termo)
     .then(async resultado =>{
+        if (requisicaoAtual !== requisicaoRegiao) return;
 
         if(resultado.length === 0) return;
         
@@ -33,36 +38,8 @@ searchbar.addEventListener("keydown",(event) =>{
 
         if (!localidade) return;
 
-        // A mesma resposta alimenta os dados preparados e os indicadores.
-        const previsao = await buscarPrevisao(localidade);
-        const dadosMeteorologicos = prepararDadosMeteorologicos(previsao);
-
-        cidadeAtual.textContent = localidade.name
-            .split(" ")
-            .map(palavra => palavra.charAt(0).toUpperCase() + palavra.slice(1).toLowerCase())
-            .join(" ");
-
-        paisAtual.textContent = localidade.country
-            .split(" ")
-            .map(palavra => palavra.charAt(0).toUpperCase() + palavra.slice(1).toLowerCase())
-            .join(" ");
-
-        // cartoesPrevisao.forEach((element,indice) => {
-            
-        // })
-       
-        const dadosCorrentes = dadosMeteorologicos[0]
-            
-        cartoesPrevisao[0].querySelector(".forecast-time").textContent = dadosCorrentes.hora
+        await carregarDadosRegiao(localidade, requisicaoAtual)
         
-            
-        
-        
-
-        
-
-        cardPrincipal(dadosMeteorologicos, localidade.country, localidade.name)
-        dadosIndicadores(previsao)
 
         
         
@@ -75,12 +52,81 @@ searchbar.addEventListener("keydown",(event) =>{
     
 })
 
+async function carregarDadosRegiao(localidade, requisicaoAtual) {
+    // A mesma resposta alimenta os dados preparados e os indicadores.
+    const previsao = await buscarPrevisao(localidade);
+    if (requisicaoAtual !== requisicaoRegiao) return;
+
+    atualizarHoraLocal(previsao.timezone);
+    const dadosMeteorologicos = prepararDadosMeteorologicos(previsao);
+
+    cidadeAtual.textContent = localidade.name
+        .split(" ")
+        .map(palavra => palavra.charAt(0).toUpperCase() + palavra.slice(1).toLowerCase())
+        .join(" ");
+
+    paisAtual.textContent = localidade.country
+        .split(" ")
+        .map(palavra => palavra.charAt(0).toUpperCase() + palavra.slice(1).toLowerCase())
+        .join(" ");
+
+    cardPrincipal(dadosMeteorologicos, localidade.country, localidade.name)
+    dadosIndicadores(previsao)
+    previsoesFuturas(dadosMeteorologicos, previsao)
+}
+
+async function restaurarUltimaRegiao(ultimaRegiao) {
+    if (!ultimaRegiao.lastCity) return;
+    const requisicaoAtual = requisicaoRegiao;
+
+    try {
+        const localidades = await buscarLocalidades(ultimaRegiao.lastCity)
+        if (requisicaoAtual !== requisicaoRegiao) return;
+
+        const localidade = localidades.find(item =>
+            item.name.toLowerCase() === ultimaRegiao.lastCity.toLowerCase() &&
+            (!ultimaRegiao.lastCountry || item.country.toLowerCase() === ultimaRegiao.lastCountry.toLowerCase())
+        )
+
+        if (localidade) await carregarDadosRegiao(localidade, requisicaoAtual)
+    } catch (error) {
+        console.error(error)
+    }
+}
+
+
+
+
+
+function atualizarHoraLocal(fusoHorario) {
+    clearInterval(intervaloHoraLocal);
+
+    if (typeof fusoHorario !== "string" || fusoHorario === "") return;
+
+    salvarStorage("lastTimezone", fusoHorario);
+
+    const formatador = new Intl.DateTimeFormat("pt-PT", {
+        timeZone: fusoHorario,
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    });
+
+    function atualizar() {
+        horaLocal.textContent = formatador.format(new Date());
+    }
+
+    atualizar();
+
+    intervaloHoraLocal = setInterval(atualizar, 1000);
+}
+
 function salvarStorage(chave, valor) {
     if (typeof chave !== "string") return;
     localStorage.setItem(chave, JSON.stringify(valor));
 }
 
-function lastDataStorage() {
+function lastDataStorage() {   
     const getStorage = (key) => {
         try {
             return JSON.parse(localStorage.getItem(key))
@@ -102,7 +148,7 @@ function lastDataStorage() {
         lastFahrenheit: getStorage("lastFahrenheit"),
         lastCountry: getStorage("lastCountry"),
         lastCity: getStorage("lastCity"),
-        latestLocalNews: getStorage("latestLocalNews"),
+        lastTimezone: getStorage("lastTimezone"),
         unidade
     }
 }
@@ -110,9 +156,8 @@ function lastDataStorage() {
 function lastSearch() {
     const lastData = lastDataStorage()
 
-    if (lastData.latestLocalNews) {
-        horaLocal.textContent = lastData.latestLocalNews
-    }
+    if (lastData.lastTimezone) atualizarHoraLocal(lastData.lastTimezone)
+    restaurarUltimaRegiao(lastData)
 
     temperaturaLocal.dataset.unit = lastData.unidade
     if (lastData.lastCelsius !== null && lastData.lastFahrenheit !== null) {
@@ -132,10 +177,9 @@ function alternarUnidade() {
 }
 
 function atualizarTemperaturaPrincipal(celsius, fahrenheit, unidade) {
-    const temperatura = unidade === "c" ? celsius : fahrenheit
+    const temperatura = unidade === "c" ? celsius : Number(fahrenheit.toFixed(2))
     const simbolo = unidade === "c" ? "°C" : "°F"
     temperaturaLocal.innerHTML = `${temperatura}<span>${simbolo}</span>`
-    cartoesPrevisao[0].querySelector("strong").textContent = `${temperatura}°`
 }
 
 function dadosIndicadores(previsao) {
@@ -161,8 +205,6 @@ function dadosIndicadores(previsao) {
 // Preenchimento do card Principal
 function cardPrincipal(dadosMeteorologicos, paisAtual, cidadeAtual) {
     const unidade = lastDataStorage().unidade
-    const hora = dadosMeteorologicos[0].hora.split("T")[1]
-    horaLocal.textContent = hora
 
     const celsius = dadosMeteorologicos[0].temperatura
     const fahrenheit = (celsius * 9 / 5) + 32
@@ -173,9 +215,8 @@ function cardPrincipal(dadosMeteorologicos, paisAtual, cidadeAtual) {
     salvarStorage("lastCity", cidadeAtual)
     salvarStorage("lastCelsius", celsius)
     salvarStorage("lastFahrenheit", fahrenheit)
-    salvarStorage("latestLocalNews", hora)
 }
-// FunÃ§Ã£o que ira procurar os dados meteorolÃ³gicos usando o paramentro do objeto com as informaÃ§Ãµes da regiÃ£o
+// Função que ira procurar os dados meteorolÃ³gicos usando o paramentro do objeto com as informações da região
 function prepararDadosMeteorologicos(previsao) {
     // Recebe a previsão já consultada para evitar um segundo pedido à API.
     const temperaturas = previsao.hourly.temperature_2m
@@ -184,7 +225,7 @@ function prepararDadosMeteorologicos(previsao) {
     const dadosMeteorologicos = [];
 
     previsao.hourly.time.forEach(element => {
-        horas.push(element.split("T")[1])
+        horas.push(element)
     });
     
     horas.forEach((elemento, indice) => {
@@ -203,6 +244,21 @@ function prepararDadosMeteorologicos(previsao) {
     return dadosMeteorologicos
 }
 
+async function previsoesFuturas(dadosMeteorologicos,previsao){
+            const previsoesFuturas = await dadosMeteorologicos
+            .slice(1)
+            .filter(([hora]) => hora > previsao.current.time)
+            cartoesPrevisao.forEach((element , indice) =>{
+          
+                const previsaoFutura = previsoesFuturas[indice]
+
+                if (!previsaoFutura) return
+
+                element.querySelector(".forecast-time").textContent = previsaoFutura[0].split("T")[1]
+                element.querySelector("strong").textContent = previsaoFutura[1]
+        })
+
+}
 // Buscar as regiÃµes pesquisadas pelo o usuÃ¡rio
 async function buscarLocalidades (termo){
     
